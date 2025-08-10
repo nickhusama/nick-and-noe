@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nick & Noe</title>
+
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts for a cute, rounded look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons from Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* Custom styles to apply the Nunito font */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #E0F7FA; /* A soft light blue background */
+        }
+        /* Custom styles for the calendar */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+        .calendar-day {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 2.5rem;
+            width: 2.5rem;
+            border-radius: 50%;
+            position: relative;
+        }
+        .calendar-day.special-date::after {
+            content: '❤️';
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            font-size: 0.8rem;
+            transform: rotate(15deg);
+        }
+        .calendar-day.today {
+            background-color: #4DD0E1; /* A brighter blue for today */
+            color: #fff;
+        }
+        /* Style for the music player progress bar */
+        .progress-bar-container {
+            background-color: #B2EBF2;
+            cursor: pointer;
+        }
+        .progress-bar {
+            background-color: #0097A7;
+        }
+    </style>
+</head>
+<body class="text-gray-700 antialiased">
+
+<!-- Main Container -->
+<div class="container mx-auto p-4 md:p-8 max-w-4xl">
+
+    <!-- Header Section -->
+    <header class="text-center mb-12">
+        <h1 class="text-4xl md:text-5xl font-bold text-[#006064]">Nick & Noe</h1>
+        <p class="text-lg text-gray-600 mt-2">Our little corner of the internet.</p>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+        <!-- Left Column: Counter and Calendar -->
+        <div class="flex flex-col gap-8">
+
+            <!-- Relationship Counter -->
+            <div class="bg-white/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white">
+                <h2 class="text-2xl font-bold text-[#006064] mb-4 text-center">Together For</h2>
+                <div id="relationship-counter" class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                    <!-- JS will populate this section -->
+                </div>
+            </div>
+
+            <!-- Shared Calendar -->
+            <div class="bg-white/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-white">
+                <div class="flex justify-between items-center mb-4">
+                    <button id="prev-month" class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+                        <i class="ph ph-caret-left text-2xl"></i>
+                    </button>
+                    <h2 id="month-year" class="text-2xl font-bold text-[#006064]"></h2>
+                    <button id="next-month" class="p-2 rounded-full hover:bg-gray-200 transition-colors">
+                        <i class="ph ph-caret-right text-2xl"></i>
+                    </button>
+                </div>
+                <div class="grid grid-cols-7 gap-2 text-center font-semibold text-gray-500 mb-2">
+                    <div>Su</div><div>Mo</div><div>Tu</div><div>We</div><div>Th</div><div>Fr</div><div>Sa</div>
+                </div>
+                <div id="calendar-body" class="calendar-grid">
+                    <!-- JS will populate the days -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Column: Music Player (Spotify Embed) -->
+        <div class="flex items-center justify-center">
+            <div class="bg-white/70 backdrop-blur-sm p-6 rounded-2xl shadow-lg w-full max-w-sm border border-white">
+                <iframe data-testid="embed-iframe"
+                        style="border-radius:12px"
+                        src="https://open.spotify.com/embed/track/3rmqiQbzPDx7A8p88IRFKg?utm_source=generator"
+                        width="100%" height="352" frameborder="0" allowfullscreen=""
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="lazy">
+                </iframe>
+            </div>
+        </div>
+
+
+        <!-- Controls -->
+                <div class="flex justify-center items-center gap-6">
+                    <button id="prev-btn" class="text-gray-600 hover:text-black transition-colors">
+                        <i class="ph-fill ph-skip-back text-3xl"></i>
+                    </button>
+                    <button id="play-pause-btn" class="bg-[#00BCD4] text-white p-4 rounded-full shadow-md hover:bg-[#0097A7] transition-transform transform hover:scale-105">
+                        <i id="play-icon" class="ph-fill ph-play text-4xl"></i>
+                        <i id="pause-icon" class="ph-fill ph-pause text-4xl hidden"></i>
+                    </button>
+                    <button id="next-btn" class="text-gray-600 hover:text-black transition-colors">
+                        <i class="ph-fill ph-skip-forward text-3xl"></i>
+                    </button>
+                </div>
+
+                <!-- Hidden Audio Element -->
+                <audio id="audio-player"></audio>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center mt-12 text-gray-500">
+        <p>Made with ❤️</p>
+    </footer>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // --- RELATIONSHIP COUNTER ---
+        // IMPORTANT: Change this to your actual anniversary date!
+        const relationshipStartDate = new Date('May 25, 2024 00:00:00');
+
+        const counterElement = document.getElementById('relationship-counter');
+
+        function updateCounter() {
+            const now = new Date();
+            const diff = now - relationshipStartDate;
+
+            const years = Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24)) % 365;
+            const hours = Math.floor(diff / (1000 * 60 * 60)) % 24;
+            const minutes = Math.floor(diff / (1000 * 60)) % 60;
+
+            counterElement.innerHTML = `
+                    <div class="bg-cyan-100 p-3 rounded-lg"><div class="text-3xl font-bold">${years}</div><div class="text-xs">Years</div></div>
+                    <div class="bg-cyan-100 p-3 rounded-lg"><div class="text-3xl font-bold">${days}</div><div class="text-xs">Days</div></div>
+                    <div class="bg-cyan-100 p-3 rounded-lg"><div class="text-3xl font-bold">${hours}</div><div class="text-xs">Hours</div></div>
+                    <div class="bg-cyan-100 p-3 rounded-lg"><div class="text-3xl font-bold">${minutes}</div><div class="text-xs">Minutes</div></div>
+                `;
+        }
+        // Update the counter immediately and then every minute
+        updateCounter();
+        setInterval(updateCounter, 60000);
+
+
+        // --- SHARED CALENDAR ---
+        const monthYearElement = document.getElementById('month-year');
+        const calendarBody = document.getElementById('calendar-body');
+        const prevMonthBtn = document.getElementById('prev-month');
+        const nextMonthBtn = document.getElementById('next-month');
+
+        let currentDate = new Date();
+
+        // IMPORTANT: Add your special dates here!
+        const specialDates = {
+            '10-26': 'Our Anniversary', // Format: MM-DD
+            '8-15': "Noe's Birthday",
+            '3-10': "Nick's Birthday"
+        };
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            const firstDayOfMonth = new Date(year, month, 1).getDay();
+            const lastDateOfMonth = new Date(year, month + 1, 0).getDate();
+            const lastDateOfLastMonth = new Date(year, month, 0).getDate();
+
+            monthYearElement.innerText = `${currentDate.toLocaleString('default', { month: 'long' })} ${year}`;
+
+            calendarBody.innerHTML = '';
+
+            // Add days from previous month
+            for (let i = firstDayOfMonth; i > 0; i--) {
+                calendarBody.innerHTML += `<div class="calendar-day text-gray-300">${lastDateOfLastMonth - i + 1}</div>`;
+            }
+
+            // Add days of the current month
+            const today = new Date();
+            for (let i = 1; i <= lastDateOfMonth; i++) {
+                const dayKey = `${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+                let classes = 'calendar-day cursor-pointer hover:bg-cyan-100 transition-colors';
+                if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                    classes += ' today';
+                }
+                if (specialDates[dayKey]) {
+                    classes += ' special-date';
+                }
+                calendarBody.innerHTML += `<div class="${classes}" title="${specialDates[dayKey] || ''}">${i}</div>`;
+            }
+        }
+
+        prevMonthBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        nextMonthBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        renderCalendar();
+
+
+        // --- SPOTIFY-LIKE MUSIC PLAYER ---
+        const audioPlayer = document.getElementById('audio-player');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const playIcon = document.getElementById('play-icon');
+        const pauseIcon = document.getElementById('pause-icon');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressBarContainer = document.getElementById('progress-bar-container');
+        const currentTimeEl = document.getElementById('current-time');
+        const durationEl = document.getElementById('duration');
+        const albumArtEl = document.getElementById('album-art');
+        const songTitleEl = document.getElementById('song-title');
+        const songArtistEl = document.getElementById('song-artist');
+
+        // IMPORTANT: Add your songs here!
+        const playlist = [
+            {
+                title: 'Love U Like That',
+                artist: 'Lauv',
+                // Replace with a real URL to an mp3 file
+                src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
+                // Replace with a real URL to an image file
+                cover: 'https://placehold.co/400x400/B2EBF2/006064?text=Love+U+Like+That'
+            },
+            // You can add more songs here if you like!
+        ];
+
+        let currentSongIndex = 0;
+        let isPlaying = false;
+
+        function loadSong(song) {
+            songTitleEl.textContent = song.title;
+            songArtistEl.textContent = song.artist;
+            audioPlayer.src = song.src;
+            albumArtEl.src = song.cover;
+        }
+
+        function playSong() {
+            isPlaying = true;
+            audioPlayer.play();
+            playIcon.classList.add('hidden');
+            pauseIcon.classList.remove('hidden');
+        }
+
+        function pauseSong() {
+            isPlaying = false;
+            audioPlayer.pause();
+            playIcon.classList.remove('hidden');
+            pauseIcon.classList.add('hidden');
+        }
+
+        function prevSong() {
+            currentSongIndex = (currentSongIndex - 1 + playlist.length) % playlist.length;
+            loadSong(playlist[currentSongIndex]);
+            if (isPlaying) playSong();
+        }
+
+        function nextSong() {
+            currentSongIndex = (currentSongIndex + 1) % playlist.length;
+            loadSong(playlist[currentSongIndex]);
+            if (isPlaying) playSong();
+        }
+
+        function updateProgress(e) {
+            const { duration, currentTime } = e.srcElement;
+            const progressPercent = (currentTime / duration) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Update time display
+            durationEl.textContent = formatTime(duration);
+            currentTimeEl.textContent = formatTime(currentTime);
+        }
+
+        function setProgress(e) {
+            const width = this.clientWidth;
+            const clickX = e.offsetX;
+            const duration = audioPlayer.duration;
+            audioPlayer.currentTime = (clickX / width) * duration;
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const minutes = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${minutes}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Event Listeners
+        playPauseBtn.addEventListener('click', () => (isPlaying ? pauseSong() : playSong()));
+        prevBtn.addEventListener('click', prevSong);
+        nextBtn.addEventListener('click', nextSong);
+        audioPlayer.addEventListener('timeupdate', updateProgress);
+        audioPlayer.addEventListener('ended', nextSong);
+        progressBarContainer.addEventListener('click', setProgress);
+
+        // Load the initial song
+        loadSong(playlist[currentSongIndex]);
+    });
+</script>
+</body>
+</html>
